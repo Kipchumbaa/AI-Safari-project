@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MarketFlow Pro | Vendor Transaction System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="vendor.css">
+</head>
+<body>
+    <div class="market-container">
+        <!-- Animated Header Section -->
+        <div class="hero">
+            <div class="logo">
+                <h1><i class="fas fa-leaf"></i> MarketFlow <span class="pro-badge">Pro</span></h1>
+                <p class="tagline">Smart Vendor Ledger · Real-time Analytics</p>
+            </div>
+            <div class="hero-stats">
+                <div class="live-indicator">
+                    <i class="fas fa-circle"></i> Live Sync
+                </div>
+                <div class="version-badge">
+                    <i class="fas fa-shield-alt"></i> Bulletproof v2.0
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-panel">
+            <div class="stat-card" data-stat="sales">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <h3>Total Sales</h3>
+                    <div class="stat-number" id="totalSalesAmount">KES 0.00</div>
+                    <div class="stat-sub">revenue generated</div>
+                </div>
+            </div>
+            <div class="stat-card" data-stat="purchases">
+                <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+                <div class="stat-info">
+                    <h3>Total Purchases</h3>
+                    <div class="stat-number" id="totalPurchaseAmount">KES 0.00</div>
+                    <div class="stat-sub">cost of goods</div>
+                </div>
+            </div>
+            <div class="stat-card" data-stat="profit">
+                <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                <div class="stat-info">
+                    <h3>Net Profit</h3>
+                    <div class="stat-number" id="netProfit">KES 0.00</div>
+                    <div class="stat-sub">sales - purchases</div>
+                </div>
+            </div>
+            <div class="stat-card" data-stat="count">
+                <div class="stat-icon"><i class="fas fa-exchange-alt"></i></div>
+                <div class="stat-info">
+                    <h3>Transactions</h3>
+                    <div class="stat-number" id="txnCount">0</div>
+                    <div class="stat-sub">total entries</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Transaction Form Card -->
+            <div class="card form-card">
+                <h2><i class="fas fa-pen-alt"></i> Record Transaction</h2>
+                <form id="transactionForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-tag"></i> Item / Product Name</label>
+                        <input type="text" id="itemName" placeholder="e.g., Fresh Tomatoes, Charcoal, Onions" required autocomplete="off">
+                    </div>
+                    <div class="row-dual">
+                        <div class="form-group">
+                            <label><i class="fas fa-layer-group"></i> Transaction Type</label>
+                            <select id="txnType" required>
+                                <option value="sale">📈 Sale (Income)</option>
+                                <option value="purchase">📉 Purchase (Expense)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-money-bill-wave"></i> Amount (KES)</label>
+                            <input type="number" id="amount" step="0.01" placeholder="0.00" required>
+                        </div>
+                    </div>
+                    <div class="row-dual">
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-alt"></i> Date</label>
+                            <input type="date" id="txnDate">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-user-friends"></i> Vendor / Customer</label>
+                            <input type="text" id="notes" placeholder="e.g., Supplier name or customer">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Add Transaction
+                    </button>
+                </form>
+                <div class="action-buttons">
+                    <button id="clearAllBtn" class="btn btn-secondary">
+                        <i class="fas fa-trash-alt"></i> Clear All
+                    </button>
+                    <button id="demoDataBtn" class="btn btn-secondary">
+                        <i class="fas fa-chart-simple"></i> Load Demo
+                    </button>
+                    <button id="exportDataBtn" class="btn btn-secondary">
+                        <i class="fas fa-download"></i> Export CSV
+                    </button>
+                    <button id="importDataBtn" class="btn btn-secondary">
+                        <i class="fas fa-upload"></i> Import CSV
+                    </button>
+                    <input type="file" id="importFileInput" accept=".csv" style="display: none;">
+                </div>
+            </div>
+
+            <!-- Transaction List Card -->
+            <div class="card list-card">
+                <h2><i class="fas fa-list-ul"></i> Live Ledger</h2>
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search item or vendor...">
+                    </div>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="sale">Sales Only</button>
+                        <button class="filter-btn" data-filter="purchase">Purchases Only</button>
+                    </div>
+                </div>
+                <div id="transactionListContainer" class="transaction-list">
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>No transactions yet.<br>Add your first sale or purchase above.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Charts Section -->
+        <div class="analytics-section">
+            <div class="section-header">
+                <h3><i class="fas fa-chart-pie"></i> Business Analytics</h3>
+                <p>Visual insights for better decisions</p>
+            </div>
+            <div class="analytics-grid">
+                <div class="chart-card">
+                    <canvas id="ratioChart"></canvas>
+                    <div class="chart-label">Sales vs Purchases</div>
+                </div>
+                <div class="chart-card">
+                    <canvas id="trendChart"></canvas>
+                    <div class="chart-label">7-Day Profit Trend</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Problems & Solutions Section -->
+        <div class="solutions-section">
+            <div class="section-header">
+                <h3><i class="fas fa-lightbulb"></i> Challenges & Solutions</h3>
+                <p>Designed specifically for market vendors</p>
+            </div>
+            <div class="solutions-grid">
+                <div class="solution-card">
+                    <i class="fas fa-folder-open"></i>
+                    <h3>📋 No Record Keeping</h3>
+                    <p>Every transaction is automatically logged with timestamps. No more lost papers or forgotten debts.</p>
+                </div>
+                <div class="solution-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>📈 Price Instability</h3>
+                    <p>Real-time profit analytics help you see which products are most profitable and adjust pricing.</p>
+                </div>
+                <div class="solution-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>🔒 Data Safety</h3>
+                    <p>Local storage + CSV backup. Export anytime, import when needed. Your data never leaves your device.</p>
+                </div>
+                <div class="solution-card">
+                    <i class="fas fa-users"></i>
+                    <h3>🤝 Trust Issues</h3>
+                    <p>Transparent ledger with search & filter. Perfect for vendor cooperatives or family businesses.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p><i class="fas fa-leaf"></i> MarketFlow Pro — Empowering market vendors with bulletproof transaction tracking</p>
+            <p class="footer-note">Data is stored locally in your browser. Export regularly for backup.</p>
+        </footer>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="vendor.js"></script>
+</body>
+</html>
